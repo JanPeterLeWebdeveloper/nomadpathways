@@ -1,0 +1,49 @@
+<!-- app/views/dashboard/index.html.erb -->
+<h1>Welcome to Your Freedom Journey, <%= @user.username %>!</h1>
+
+<% if @user.nomadapprentice? %>
+  <div>
+    <h2>Your Progress</h2>
+    <p><%= @completed_hours %> / <%= @total_hours %> Hours Completed</p>
+    <div style="background: #eee; width: 100%; border-radius: 8px;">
+      <div style="width: <%= @progress_percentage %>%; background: #4CAF50; height: 24px; border-radius: 8px;"></div>
+    </div>
+    <p><%= @progress_percentage %>% Completed</p>
+  </div>
+
+  <div>
+    <h2>Next Lesson</h2>
+    <% if @next_lesson %>
+      <p><%= @next_lesson.title %> (<%= @next_lesson.duration_minutes %> min)</p>
+      <%= link_to "Start Lesson", "#", class: "btn btn-primary" %>
+    <% else %>
+      <p>All lessons completed! 🎉</p>
+    <% end %>
+  </div>
+
+  <div>
+    <h2>Quick Actions</h2>
+    <%= link_to "Start Your Roadmap", dashboard_path, class: "btn btn-success" %>
+    <%= link_to "Schedule Coaching Session", "https://calendly.com/nomadcoach/first-session", target: "_blank", class: "btn btn-info" %>
+  </div>
+
+  <div>
+    <h2>Modules & Lessons</h2>
+    <% @modules.each do |mod| %>
+      <h3><%= mod.title %></h3>
+      <ul>
+        <% mod.lessons.each do |lesson| %>
+          <li>
+            <%= lesson.title %>
+            <% progress = @progress.find { |p| p.lesson_id == lesson.id } %>
+            <% if progress.completed %>
+              ✅ Completed
+            <% else %>
+              ⏳ Pending
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+<% end %>
