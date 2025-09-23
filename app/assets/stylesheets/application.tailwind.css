@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Kleine Utility-Klassen falls benötigt */
+.btn {
+  @apply px-4 py-2 rounded-lg font-semibold hover:opacity-90;
+}

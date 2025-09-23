@@ -1,49 +1,44 @@
 class CoursesController < ApplicationController
-  before_action :set_course, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_course, only: %i[show edit update destroy]
+  before_action :authenticate_user!, except: %i[index show]
 
-  # GET /courses
   def index
-    @courses = Course.all.order(:level)
+    @courses = Course.order(:level)
   end
 
-  # GET /courses/:id
   def show
-    # @course wird durch set_course geladen
-    @jobs = @course.jobs
+    @jobs = @course.jobs.includes(:company)
+    if user_signed_in?
+      @user_progress = current_user.user_progresses.find_or_initialize_by(course: @course)
+    end
   end
 
-  # GET /courses/new
   def new
     @course = Course.new
   end
 
-  # POST /courses
   def create
     @course = Course.new(course_params)
     if @course.save
-      redirect_to @course, notice: "Course successfully created."
+      redirect_to @course, notice: "Kurs erfolgreich erstellt."
     else
       render :new
     end
   end
 
-  # GET /courses/:id/edit
-  def edit
-  end
+  def edit; end
 
-  # PATCH/PUT /courses/:id
   def update
     if @course.update(course_params)
-      redirect_to @course, notice: "Course successfully updated."
+      redirect_to @course, notice: "Kurs aktualisiert."
     else
       render :edit
     end
   end
 
-  # DELETE /courses/:id
   def destroy
     @course.destroy
-    redirect_to courses_path, notice: "Course successfully deleted."
+    redirect_to courses_path, notice: "Kurs gelöscht."
   end
 
   private

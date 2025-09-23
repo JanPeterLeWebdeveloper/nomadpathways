@@ -1,2 +1,28 @@
-<h1>Courses#show</h1>
-<p>Find me in app/views/courses/show.html.erb</p>
+<div class="bg-white text-navy rounded-2xl p-8 shadow">
+  <h1 class="text-3xl font-bold"><%= @course.title %></h1>
+  <p class="mt-4"><%= simple_format(@course.description) %></p>
+
+  <div class="mt-6">
+    <% if user_signed_in? %>
+      <%= form_with model: [@course, @user_progress], local: true do |f| %>
+        <div class="flex items-center gap-3">
+          <%= f.number_field :progress, in: 0..100, step: 1, class: "w-24 border rounded p-2" %>
+          <%= f.submit (@user_progress.persisted? ? "Aktualisieren" : "Speichern"), class: "btn bg-gold text-navy" %>
+        </div>
+      <% end %>
+    <% else %>
+      <%= link_to "Einloggen, um Fortschritt zu speichern", new_user_session_path, class: "btn bg-gold text-navy" %>
+    <% end %>
+  </div>
+
+  <h2 class="text-2xl mt-8 mb-4">Passende Jobs</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <% @jobs.each do |job| %>
+      <div class="bg-muted-blue text-white p-4 rounded">
+        <h3 class="font-semibold"><%= link_to job.title, course_job_path(@course, job) %></h3>
+        <p class="text-sm mt-1"><%= job.company&.name %> • <%= job.location %></p>
+        <div class="mt-2"><%= link_to "Zur Jobanzeige", job.url, target: "_blank", rel: "noopener", class: "text-sm underline" if job.url.present? %></div>
+      </div>
+    <% end %>
+  </div>
+</div>

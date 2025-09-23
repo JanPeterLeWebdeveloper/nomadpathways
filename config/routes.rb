@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  # Devise User Auth
+  # Devise für User
   devise_for :users
 
   # Root je nach Login
@@ -11,26 +11,38 @@ Rails.application.routes.draw do
     root to: "dashboard#index", as: :authenticated_root
   end
 
-  # Dashboard & statische Seiten
+  # Dashboard
   get "/dashboard", to: "dashboard#index"
-  get "/roadmap", to: "roadmap#index"
-  get "/community", to: "community#index"
+
+  # Courses
+  resources :courses, only: [ :index, :show ]
+
+  # Jobs
+  resources :jobs, only: [ :index, :show ]
+
+  # Companies
+  resources :companies, only: [ :index, :show ]
+
+  # Nomad Coaching
   get "/nomadcoaching", to: "nomadcoaching#index"
+  resources :nomad_coaches, only: [ :index, :show, :new, :edit ]
+  resources :nomad_apprentices, only: [ :index, :show, :new, :edit ]
 
-  # Ressourcen (RESTful)
-  resources :courses do
-    resources :jobs, only: [ :index, :show ]
-    resources :user_progresses, only: [ :index, :show, :edit, :update ]
+  # Community
+  get "/community", to: "community#index"
+
+  # Roadmap
+  get "/roadmap", to: "roadmap#index"
+
+  # Investments (Short-term / Long-term)
+  namespace :investments do
+    get "/short_term", to: "short_term#index"
+    get "/long_term", to: "long_term#index"
   end
 
-  resources :companies do
-    resources :jobs, only: [ :index, :show ]
-  end
-
-  resources :nomad_coaches do
-    resources :nomad_apprentices, only: [ :index, :show, :new, :create ]
-  end
+  # Personal Coaching Booking
+  resources :coach_sessions, only: [ :index, :new, :create, :show ]
 
   # Health check
-  get "up" => "rails/health#show", as: :rails_health_check
+  get "/up", to: "rails/health#show", as: :rails_health_check
 end

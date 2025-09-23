@@ -4,31 +4,41 @@
     <title>NomadPathways</title>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+    <%= javascript_include_tag "application", type: "module", "data-turbo-track": "reload" %>
   </head>
 
-  <body class="bg-gray-50 font-sans">
-    <header class="bg-white shadow-md">
-      <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-        <h1 class="text-2xl font-bold text-purple-700">NomadPathways</h1>
-        <nav class="space-x-6">
-          <a href="#" class="text-gray-700 hover:text-purple-700">Dashboard</a>
-          <a href="#" class="text-gray-700 hover:text-purple-700">Roadmap</a>
-          <a href="#" class="text-gray-700 hover:text-purple-700">Community</a>
-          <a href="#" class="text-gray-700 hover:text-purple-700">Coaching</a>
+  <body class="bg-navy text-white min-h-screen">
+    <header class="bg-navy border-b border-gray-800">
+      <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+        <div>
+          <%= link_to "NomadPathways", root_path, class: "text-2xl font-bold text-gold" %>
+        </div>
+        <nav class="space-x-4">
+          <%= link_to "Kurse", courses_path, class: "hover:underline" %>
+          <%= link_to "Jobs", jobs_path, class: "hover:underline" %>
+          <%= link_to "Coaches", nomad_coaches_path, class: "hover:underline" %>
+          <% if user_signed_in? %>
+            <%= link_to "Mein Fortschritt", courses_path, class: "ml-4" %>
+            <%= link_to "Logout", destroy_user_session_path, method: :delete, class: "ml-4" %>
+          <% else %>
+            <%= link_to "Login", new_user_session_path, class: "ml-4" %>
+          <% end %>
         </nav>
       </div>
     </header>
 
-    <main class="container mx-auto px-6 py-12">
+    <main class="container mx-auto px-4 py-8">
+      <% flash.each do |name, msg| %>
+        <div class="mb-4 p-3 rounded <%= name == 'notice' ? 'bg-green-600' : 'bg-red-600' %>"><%= msg %></div>
+      <% end %>
+
       <%= yield %>
     </main>
 
-    <footer class="bg-white border-t mt-12">
-      <div class="container mx-auto px-6 py-6 text-center text-gray-500">
-        &copy; <%= Time.now.year %> NomadPathways. All rights reserved.
+    <footer class="bg-navy text-gray-400">
+      <div class="container mx-auto px-4 py-6 text-sm">
+        &copy; <%= Date.today.year %> NomadPathways — Built with ❤️ by Jan
       </div>
     </footer>
   </body>

@@ -1,116 +1,52 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
 # db/seeds.rb
 
 puts "Seeding database..."
 
-# Clear existing data
-UserProgress.destroy_all
-Lesson.destroy_all
-CourseModule.destroy_all
-Course.destroy_all
-CoachProfile.destroy_all
-User.destroy_all
-
 # --- Users ---
-nomadapprentice = User.create!(
-  email: "apprentice@example.com",
+puts "Creating users..."
+admin = User.create!(
+  email: "admin@nomadpathways.com",
   password: "password",
-  password_confirmation: "password",
-  role: :nomadapprentice,
-  username: "NomadApprentice",
-  bio: "Aspiring digital nomad ready to learn",
-  language: "en",
-  hours_completed: 0
+  role: :admin
 )
 
-nomadcoach = User.create!(
-  email: "coach@example.com",
+coach1 = User.create!(
+  email: "coach1@nomadpathways.com",
   password: "password",
-  password_confirmation: "password",
-  role: :nomadcoach,
-  username: "NomadCoach",
-  bio: "Experienced digital nomad guiding others",
-  language: "en"
+  role: :nomadcoach
 )
 
-CoachProfile.create!(
-  user: nomadcoach,
-  bio: "I help nomads build freedom-based online businesses.",
-  hour_rate_cents: 5000,
-  approved: true,
-  calendly_url: "https://calendly.com/nomadcoach/first-session",
-  topics: "Freelancing, Remote Work, Online Business, Travel"
+apprentice1 = User.create!(
+  email: "apprentice1@nomadpathways.com",
+  password: "password",
+  role: :nomadapprentice
 )
 
-# --- Courses / Roadmap for NomadApprentice ---
-# Core Skills for Digital Nomads
-course = Course.create!(
-  title: "Digital Nomad Mastery",
-  slug: "digital-nomad-mastery",
-  description: "Complete roadmap to become a successful digital nomad.",
-  category: "Business & Travel",
-  difficulty: "Beginner to Advanced",
-  published: true
-)
+# --- Courses ---
+puts "Creating courses..."
+course1 = Course.create!(title: "Freelancing 101", description: "Learn the basics of freelancing online.", level: 1)
+course2 = Course.create!(title: "Affiliate Marketing Basics", description: "Step-by-step guide to start affiliate marketing.", level: 1)
+course3 = Course.create!(title: "Advanced Online Business", description: "Build scalable online businesses.", level: 3)
 
-# --- Modules ---
-modules_data = [
-  { title: "Mindset & Freedom", lessons: [
-      { title: "Introduction to Digital Nomad Lifestyle", content: "What it means to be a nomad, pros & cons", duration_minutes: 30 },
-      { title: "Setting Goals & Habits", content: "Daily routines and productivity for freedom", duration_minutes: 45 }
-    ]
-  },
-  { title: "Remote Work Skills", lessons: [
-      { title: "Freelancing Basics", content: "Finding gigs, Upwork, Fiverr, portfolio setup", duration_minutes: 60 },
-      { title: "Client Communication & Contracts", content: "Emails, contracts, pricing strategies", duration_minutes: 45 },
-      { title: "Time Management & Tools", content: "Trello, Notion, Todoist, calendars", duration_minutes: 45 }
-    ]
-  },
-  { title: "Online Business Foundations", lessons: [
-      { title: "Building a Website", content: "Rails, WordPress, Webflow basics", duration_minutes: 60 },
-      { title: "Email Marketing & Funnels", content: "Newsletter setup, automation", duration_minutes: 50 },
-      { title: "Social Media Strategy", content: "Instagram, TikTok, LinkedIn basics", duration_minutes: 50 }
-    ]
-  },
-  { title: "Travel & Lifestyle Management", lessons: [
-      { title: "Visa & Legal", content: "Nomad visas, taxes, insurance", duration_minutes: 40 },
-      { title: "Travel Planning & Accommodation", content: "Airbnb, hostels, long-term stays", duration_minutes: 40 },
-      { title: "Healthy Nomad Life", content: "Fitness, nutrition, mental health", duration_minutes: 30 }
-    ]
-  }
-]
+# --- Companies ---
+puts "Creating companies..."
+company1 = Company.create!(name: "RemoteTech", website: "https://remotetech.com", description: "Tech company hiring remote developers.")
+company2 = Company.create!(name: "Nomad Ventures", website: "https://nomadventures.com", description: "Startup focused on digital nomad tools.")
+company3 = Company.create!(name: "Global Marketing", website: "https://globalmarketing.com", description: "Remote marketing company.")
 
-modules_data.each_with_index do |mod_data, i|
-  course_module = CourseModule.create!(
-    course: course,
-    title: mod_data[:title],
-    position: i + 1
-  )
+# --- Jobs ---
+puts "Creating jobs..."
+Job.create!(title: "Frontend Developer", description: "Work on amazing projects remotely.", company: company1, course: course1)
+Job.create!(title: "Affiliate Marketer", description: "Promote products online.", company: company2, course: course2)
+Job.create!(title: "Online Business Manager", description: "Manage remote online businesses.", company: company3, course: course3)
 
-  mod_data[:lessons].each_with_index do |lesson_data, j|
-    lesson = Lesson.create!(
-      course_module: course_module,
-      title: lesson_data[:title],
-      content: lesson_data[:content],
-      duration_minutes: lesson_data[:duration_minutes],
-      position: j + 1
-    )
+# --- NomadCoaches ---
+puts "Creating nomad coaches..."
+nomad_coach1 = NomadCoach.create!(name: "Tino Einwiller", bio: "Experienced digital nomad mentor.", hourly_rate: 50)
+nomad_coach2 = NomadCoach.create!(name: "Jan Peter", bio: "Technical engineer and online business coach.", hourly_rate: 75)
 
-    # Assign progress to apprentice (not completed)
-    UserProgress.create!(
-      user: nomadapprentice,
-      lesson: lesson,
-      completed: false
-    )
-  end
-end
+# --- NomadApprentices ---
+puts "Creating nomad apprentices..."
+NomadApprentice.create!(user: apprentice1, nomad_coach: nomad_coach1, progress: 0)
 
-puts "Seeding complete! Created #{User.count} users, #{Course.count} course, #{CourseModule.count} modules, #{Lesson.count} lessons, and initial progress for the nomadapprentice."
+puts "✅ Database seeded successfully!"

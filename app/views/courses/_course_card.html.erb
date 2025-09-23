@@ -1,0 +1,8 @@
+<div class="bg-white text-navy p-6 rounded-2xl shadow-lg">
+  <h3 class="text-xl font-semibold mb-2"><%= link_to course.title, course_path(course), class: "hover:underline" %></h3>
+  <p class="text-sm mb-4"><%= truncate(course.description, length: 140) %></p>
+  <div class="flex items-center justify-between">
+    <span class="text-xs uppercase px-3 py-1 rounded-full bg-navy text-white">Level <%= course.level %></span>
+    <%= link_to "Zum Kurs", course_path(course), class: "px-4 py-2 border rounded hover:bg-navy hover:text-white" %>
+  </div>
+</div>
