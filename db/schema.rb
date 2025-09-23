@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_21_162715) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_22_201312) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -77,6 +77,22 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_21_162715) do
     t.index ["user_id"], name: "index_coach_profiles_on_user_id"
   end
 
+  create_table "coaches", force: :cascade do |t|
+    t.string "name"
+    t.text "bio"
+    t.decimal "hourly_rate"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "companies", force: :cascade do |t|
+    t.string "name"
+    t.string "website"
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "course_modules", force: :cascade do |t|
     t.bigint "course_id", null: false
     t.string "title"
@@ -88,13 +104,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_21_162715) do
 
   create_table "courses", force: :cascade do |t|
     t.string "title"
-    t.string "slug"
     t.text "description"
-    t.string "category"
-    t.string "difficulty"
-    t.boolean "published"
+    t.integer "level"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "jobs", force: :cascade do |t|
+    t.string "title"
+    t.text "description"
+    t.bigint "course_id", null: false
+    t.bigint "company_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id"], name: "index_jobs_on_company_id"
+    t.index ["course_id"], name: "index_jobs_on_course_id"
   end
 
   create_table "lessons", force: :cascade do |t|
@@ -108,14 +132,31 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_21_162715) do
     t.index ["course_module_id"], name: "index_lessons_on_course_module_id"
   end
 
-  create_table "user_progresses", force: :cascade do |t|
+  create_table "nomad_apprentices", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.bigint "lesson_id", null: false
-    t.boolean "completed"
-    t.datetime "completed_at"
+    t.bigint "nomad_coach_id", null: false
+    t.integer "progress"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["lesson_id"], name: "index_user_progresses_on_lesson_id"
+    t.index ["nomad_coach_id"], name: "index_nomad_apprentices_on_nomad_coach_id"
+    t.index ["user_id"], name: "index_nomad_apprentices_on_user_id"
+  end
+
+  create_table "nomad_coaches", force: :cascade do |t|
+    t.string "name"
+    t.text "bio"
+    t.decimal "hourly_rate"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "user_progresses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "course_id", null: false
+    t.integer "progress"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["course_id"], name: "index_user_progresses_on_course_id"
     t.index ["user_id"], name: "index_user_progresses_on_user_id"
   end
 
@@ -142,8 +183,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_21_162715) do
   add_foreign_key "bookings", "users"
   add_foreign_key "coach_applications", "users"
   add_foreign_key "coach_profiles", "users"
-  add_foreign_key "course_modules", "courses"
+  add_foreign_key "jobs", "companies"
+  add_foreign_key "jobs", "courses"
   add_foreign_key "lessons", "course_modules"
-  add_foreign_key "user_progresses", "lessons"
+  add_foreign_key "nomad_apprentices", "nomad_coaches"
+  add_foreign_key "nomad_apprentices", "users"
+  add_foreign_key "user_progresses", "courses"
   add_foreign_key "user_progresses", "users"
 end
