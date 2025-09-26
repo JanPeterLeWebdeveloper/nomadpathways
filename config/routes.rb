@@ -2,25 +2,23 @@ Rails.application.routes.draw do
   # Devise für User
   devise_for :users
 
-  # Root je nach Login
-  unauthenticated do
-    root to: "home#index"
+  # Root je nach Login-Status
+  devise_scope :user do
+    authenticated :user do
+      root to: "dashboard#index", as: :authenticated_root
+    end
+
+    unauthenticated do
+      root to: "home#index", as: :unauthenticated_root
+    end
   end
 
-  authenticated :user do
-    root to: "dashboard#index", as: :authenticated_root
-  end
-
-  # Dashboard
+  # Dashboard (zusätzlich)
   get "/dashboard", to: "dashboard#index"
 
-  # Courses
+  # Beispiele: Courses, Jobs, Companies
   resources :courses, only: [ :index, :show ]
-
-  # Jobs
   resources :jobs, only: [ :index, :show ]
-
-  # Companies
   resources :companies, only: [ :index, :show ]
 
   # Nomad Coaching
@@ -28,10 +26,8 @@ Rails.application.routes.draw do
   resources :nomad_coaches, only: [ :index, :show, :new, :edit ]
   resources :nomad_apprentices, only: [ :index, :show, :new, :edit ]
 
-  # Community
+  # Community & Roadmap
   get "/community", to: "community#index"
-
-  # Roadmap
   get "/roadmap", to: "roadmap#index"
 
   # Investments (Short-term / Long-term)
@@ -43,6 +39,6 @@ Rails.application.routes.draw do
   # Personal Coaching Booking
   resources :coach_sessions, only: [ :index, :new, :create, :show ]
 
-  # Health check
+  # Health check (optional)
   get "/up", to: "rails/health#show", as: :rails_health_check
 end

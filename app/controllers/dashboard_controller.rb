@@ -1,23 +1,28 @@
-# app/controllers/dashboard_controller.rb
 class DashboardController < ApplicationController
-  before_action :authenticate_user!
+  before_action :authenticate_user!  # stellt sicher, dass @current_user existiert
 
   def index
     @user = current_user
 
     if @user.nomadapprentice?
-      # Lade Kurs und Fortschritt
-      @course = Course.find_by(slug: "digital-nomad-mastery")
-      @modules = @course.course_modules.includes(:lessons) if @course
-      @progress = @user.user_progress.includes(:lesson)
+      # Beispielwerte, damit die View erstmal funktioniert
+      @completed_hours = 10
+      @total_hours = 50
+      @progress_percentage = (@completed_hours.to_f / @total_hours * 100).round
+      @next_lesson = OpenStruct.new(title: "Lesson 2: Remote Work Setup", duration_minutes: 30)
 
-      # Berechne Gesamtstunden und Fortschritt
-      @total_hours = @modules.sum { |m| m.lessons.sum(&:duration_minutes) } / 60.0
-      @completed_hours = @progress.select(&:completed).sum { |p| p.lesson.duration_minutes } / 60.0
-      @progress_percentage = (@completed_hours / @total_hours * 100).round(0) rescue 0
+      # Dummy-Modul-Daten
+      lesson1 = OpenStruct.new(id: 1, title: "Lesson 1")
+      lesson2 = OpenStruct.new(id: 2, title: "Lesson 2")
+      mod = OpenStruct.new(title: "Module 1", lessons: [ lesson1, lesson2 ])
 
-      # Nächste Lesson
-      @next_lesson = @progress.find_by(completed: false)&.lesson
+      @modules = [ mod ]
+
+      # Dummy-Fortschritt
+      @progress = [
+        OpenStruct.new(lesson_id: 1, completed: true),
+        OpenStruct.new(lesson_id: 2, completed: false)
+      ]
     end
   end
 end
