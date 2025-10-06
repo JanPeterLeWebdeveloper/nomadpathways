@@ -1,10 +1,10 @@
 GIT
   remote: https://github.com/heartcombo/simple_form.git
-  revision: c2c7faf3e532072e1ef511a97d677ae0e7c38957
+  revision: 74b9c684f9809720d1527b50fe20b2bf57438b94
   specs:
     simple_form (5.3.1)
-      actionpack (>= 5.2)
-      activemodel (>= 5.2)
+      actionpack (>= 7.0)
+      activemodel (>= 7.0)
 
 GEM
   remote: https://rubygems.org/
